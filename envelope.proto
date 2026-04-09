@@ -1,0 +1,76 @@
+// Tendril v0.1 — Peer Agent Transport Protocol
+// https://github.com/zenprocess/tendril
+//
+// "A tendril is what a climbing plant extends when it needs to find a grip.
+//  This one extends typed envelopes."
+//
+// Tendril defines a wire-level protocol for long-lived, symmetric,
+// bidirectional communication between autonomous agent processes.
+// See spec.md for the normative specification.
+//
+// Licensed under Apache 2.0. Part of the standra.ai open standards
+// stack (https://standra.ai).
+//
+// Regenerate language bindings with your protobuf compiler of choice:
+//   protoc --python_out=. --grpc_python_out=. envelope.proto
+//   protoc --go_out=. --go-grpc_out=. envelope.proto
+//   protoc --js_out=. --grpc_out=. envelope.proto
+
+syntax = "proto3";
+
+package tendril.v1;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/zenprocess/tendril/tendril/v1;tendrilv1";
+option java_package = "ai.standra.tendril.v1";
+option java_multiple_files = true;
+
+// Channel defines the Tendril peer transport surface.
+//
+// A Tendril channel is symmetric at the protocol level. Either peer
+// MAY emit envelopes at any time over the Open bidirectional stream.
+// Neither peer is privileged as "client" or "server" at the protocol
+// level — any asymmetry is a policy concern of the namespace.
+service Channel {
+  // Open a long-lived bidirectional stream. Either peer MAY emit
+  // envelopes at any time. Peers MAY use Envelope.correlation_id to
+  // thread request/response patterns on top of the stream.
+  //
+  // Conformant implementations MUST support Open.
+  rpc Open(stream Envelope) returns (stream Envelope);
+
+  // Call is a unary convenience RPC for request/response patterns.
+  // The response envelope's correlation_id MUST equal the request
+  // envelope's envelope_id.
+  //
+  // Conformant implementations SHOULD support Call.
+  rpc Call(Envelope) returns (Envelope);
+}
+
+// Envelope is the wire-level message container. Every field is
+// load-bearing; see spec.md §3.1 for normative field semantics.
+//
+// The seven fields are:
+//
+//   1. envelope_id     — globally unique; used for logging, dedup,
+//                        and as a correlation target for responses
+//   2. ts              — sender-side wall-clock timestamp, UTC
+//   3. namespace       — caller-chosen routing key; the ONLY field
+//                        a receiver may inspect for routing
+//   4. kind            — namespace-defined event type; opaque to
+//                        the Tendril core
+//   5. correlation_id  — pairs related envelopes; opaque to the core
+//   6. payload         — namespace-owned typed body via protobuf Any
+//   7. metadata        — transport-level concerns (tracing, auth
+//                        context); MUST NOT carry domain semantics
+message Envelope {
+  string envelope_id = 1;
+  google.protobuf.Timestamp ts = 2;
+  string namespace = 3;
+  string kind = 4;
+  string correlation_id = 5;
+  google.protobuf.Any payload = 6;
+  map<string, string> metadata = 7;
+}
