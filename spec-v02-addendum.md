@@ -198,7 +198,7 @@ The reference implementation is [parley](https://github.com/zenprocess/parley) (
 - 194 tests, 7 hub routing tests, 14 bridge tests
 - Hub: SQLite WAL mailbox, peer-name namespace routing, multi-connection fan-out, observer streams, dead letter queue, administrative HTTP API
 - Bridge: bidirectional MCP channel server, write stream pattern, startup buffer, `send` and `peers` tools
-- Deployed at internal-host with 4 concurrent peers across 3 projects
+- Deployed in production with 4 concurrent peers across 3 projects
 
 ---
 
