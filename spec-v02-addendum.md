@@ -1,6 +1,6 @@
 # Tendril v0.2 Addendum — Hub Topology, Persistence, and MCP Bridge
 
-> Additions to the Tendril v0.1 specification based on production deployment of the reference implementation (parley v0.5.x, April 2026). All additions are backward-compatible; v0.1 conformance remains valid.
+> Additions to the Tendril v0.1 specification based on production deployment of a reference implementation (v0.5.x, April 2026). All additions are backward-compatible; v0.1 conformance remains valid.
 
 **Status:** Draft
 **Version:** 0.2
@@ -11,7 +11,7 @@
 
 ## Abstract
 
-Tendril v0.1 defined the envelope, the Channel service, and the peer-symmetric semantics. Deployment of the reference implementation (parley) across a multi-project, multi-session fleet revealed three gaps that the v0.1 spec was silent on: hub-mediated multi-peer topologies, durable envelope persistence for offline peers, and integration with IDE-embedded agent runtimes via MCP channel notifications. This addendum specifies normative extensions for each, preserving the seven-field envelope, the two-RPC service surface, and the namespace-only routing invariant.
+Tendril v0.1 defined the envelope, the Channel service, and the peer-symmetric semantics. Deployment of a reference implementation across a multi-project, multi-session fleet revealed three gaps that the v0.1 spec was silent on: hub-mediated multi-peer topologies, durable envelope persistence for offline peers, and integration with IDE-embedded agent runtimes via MCP channel notifications. This addendum specifies normative extensions for each, preserving the seven-field envelope, the two-RPC service surface, and the namespace-only routing invariant.
 
 ---
 
@@ -107,7 +107,7 @@ Tendril Hub ←→ gRPC bidi stream ←→ Bridge Process ←→ MCP stdio ←�
 
 The bridge is a single process that holds both connections:
 - **Inbound**: gRPC stream delivers envelopes from the hub → bridge serializes as JSON → emits MCP channel notification → runtime surfaces as `<channel>` tag in conversation.
-- **Outbound**: runtime calls `parley_send` MCP tool → bridge puts Envelope in asyncio.Queue → gRPC stream yields it → hub routes to destination peer.
+- **Outbound**: runtime calls a `channel_send` MCP tool → bridge puts Envelope in asyncio.Queue → gRPC stream yields it → hub routes to destination peer.
 
 Both directions share a single gRPC bidirectional stream. No separate connections, no polling.
 
@@ -193,7 +193,7 @@ Items 8-12 apply only to hub-mode implementations. Point-to-point peers MAY igno
 
 ## Appendix E: Reference implementation notes
 
-The reference implementation is [parley](https://github.com/zenprocess/parley) (Python, Apache 2.0). As of v0.5.8:
+The reference implementation is a Python codebase (Apache 2.0), maintained internally and not yet published. As of v0.5.8:
 
 - 194 tests, 7 hub routing tests, 14 bridge tests
 - Hub: SQLite WAL mailbox, peer-name namespace routing, multi-connection fan-out, observer streams, dead letter queue, administrative HTTP API
